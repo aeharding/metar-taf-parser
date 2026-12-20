@@ -8,6 +8,26 @@ import { INextForecastByRemarkDated } from "command/remark/NextForecastByCommand
 
 describe("public API", () => {
   describe("parseMetar", () => {
+    test("distinguishes zero cloud height from missing height", () => {
+      const metar = parseMetar(
+        "KJFK 010000Z AUTO 00000KT 2SM BR BKN000 OVC/// 04/04 A2992",
+      );
+      expect(metar.clouds.map((cloud) => cloud.height)).toEqual([0, undefined]);
+    });
+
+    test.each([
+      ["23///", 23],
+      ["04/", 4],
+      ["M01///", -1],
+    ] as const)(
+      "keeps temperature without a dew point in %s",
+      (group, expected) => {
+        const metar = parseMetar(`DAAT 151200Z VRB04KT CAVOK ${group} Q1026`);
+        expect(metar.temperature).toBe(expected);
+        expect(metar.dewPoint).toBeUndefined();
+      },
+    );
+
     test("parses", () => {
       expect(parseMetar("LFPG 161430Z 24015G25KT 5000 1100w").station).toBe(
         "LFPG",

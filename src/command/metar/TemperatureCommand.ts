@@ -4,7 +4,7 @@ import { IMetar } from "model/model";
 import { ICommand } from "../metar";
 
 export class TemperatureCommand implements ICommand {
-  #regex = /^(M?\d{2})\/(M?\d{2})$/;
+  #regex = /^(M?\d{2})\/(?:(M?\d{2})|\/\/)?$/;
 
   canParse(input: string): boolean {
     return this.#regex.test(input);
@@ -16,6 +16,6 @@ export class TemperatureCommand implements ICommand {
     if (!matches) throw new UnexpectedParseError("Match not found");
 
     metar.temperature = converter.convertTemperature(matches[1]);
-    metar.dewPoint = converter.convertTemperature(matches[2]);
+    if (matches[2]) metar.dewPoint = converter.convertTemperature(matches[2]);
   }
 }
