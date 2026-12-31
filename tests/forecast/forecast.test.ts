@@ -345,6 +345,46 @@ TAF KMSN 142325Z 1500/1524 25014G30KT P6SM VCSH SCT035 BKN070
       expect(forecast.forecast[0].cavok).toBeTruthy();
       expect(forecast.forecast[1].cavok).toBeFalsy();
     });
+
+    test("clear previous weather and clouds", () => {
+      const taf = parseTAF(
+        `
+        TAF EHAM 311720Z 3118/0124 12012KT 3000 RA BKN010
+        BECMG 3121/3124 CAVOK
+        BECMG 0103/0106 SCT040
+      `,
+        { issued: new Date("2022/04/15 21:46") },
+      );
+      const { forecast } = getForecastFromTAF(taf);
+
+      expect(forecast[0].weatherConditions).toHaveLength(1);
+      expect(forecast[0].clouds).toHaveLength(1);
+
+      expect(forecast[1].cavok).toBeTruthy();
+      expect(forecast[1].wind?.speed).toBe(12);
+      expect(forecast[1].weatherConditions).toHaveLength(0);
+      expect(forecast[1].clouds).toHaveLength(0);
+
+      expect(forecast[2].cavok).toBeFalsy();
+      expect(forecast[2].weatherConditions).toHaveLength(0);
+      expect(forecast[2].clouds).toHaveLength(1);
+      expect(forecast[2].clouds[0].height).toBe(4000);
+    });
+
+    test("clear previous vertical visibility", () => {
+      const taf = parseTAF(
+        `
+        TAF EHAM 311720Z 3118/0124 12012KT 0200 FG VV001
+        BECMG 3121/3124 CAVOK
+      `,
+        { issued: new Date("2022/04/15 21:46") },
+      );
+      const { forecast } = getForecastFromTAF(taf);
+
+      expect(forecast[0].verticalVisibility).toBe(100);
+      expect(forecast[1].verticalVisibility).toBeUndefined();
+      expect(forecast[1].weatherConditions).toHaveLength(0);
+    });
   });
 
   describe("getCompositeForecastForDate", () => {

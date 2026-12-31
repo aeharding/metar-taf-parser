@@ -219,6 +219,13 @@ function hydrateWithPreviousContextIfNeeded(
   )
     delete context.cavok;
 
+  // CAVOK replaces the visibility, weather and cloud groups
+  if (forecast.cavok) {
+    context.clouds = [];
+    context.weatherConditions = [];
+    delete context.verticalVisibility;
+  }
+
   forecast = {
     ...context,
     ...forecast,
